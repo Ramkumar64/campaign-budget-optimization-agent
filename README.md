@@ -1,137 +1,350 @@
-# HackerRank Orchestrate - December 2026
+# Campaign Budget Optimization Agent
 
-## Are the Campaigns Working?
+An evidence-driven marketing intelligence and budget allocation system that determines **which campaigns to fund, where to run them, how much to allocate, and when to leave budget unspent.**
 
-Build an agent that tells a marketing agency where to spend its clients’ remaining campaign budgets.
-
-Across 30 client campaigns, decide which ads to fund, where to run them, and how much to spend. Use each client’s goal, the metric they need to protect, and the evidence available at the decision date.
-
-Inspect the copy, image, or video when it could change your recommendation. Use completed A/B comparisons to explain what the evidence supports, or propose a future test when the client needs more evidence.
-
-Read [`problem_statement.md`](./problem_statement.md) for the complete challenge contract.
+Built for the **HackerRank Orchestrate – December 2026 Hackathon** challenge: *Are the Campaigns Working?*
 
 ---
 
-## Quick Start
+## Overview
 
-Clone the repository and open it at the root.
+Marketing teams manage multiple campaigns across different audiences, platforms, markets and creative variations. Choosing where to invest the remaining budget requires more than comparing clicks or impressions.
 
-```bash
-git clone https://github.com/interviewstreet/hackerrank-orchestrate-december26.git
-cd hackerrank-orchestrate-december26
-```
+This project implements a campaign decision-support agent that retrieves historical campaign evidence, evaluates financial and operational constraints, compares advertising performance, and generates budget allocation recommendations.
 
-Start your AI coding tool from the repository root. Follow the per-turn logging format in [`AGENTS.md`](./AGENTS.md).
+The system processes **500 scored campaign requests across 30 client campaigns**, using campaign briefs, advertising records, delivery reports, conversion outcomes, secondary metrics, spending restrictions and completed A/B comparisons.
 
-Build your agent and evaluator in `code/`. Use the Python starter files or another language, and document your setup and run commands in your solution README.
+Its primary goal is to make every spending recommendation traceable to available evidence and the client's business objectives.
 
-- Read the supplied files in `dataset/` and use the sample requests and worked plans to check your implementation.
-- Generate one campaign plan for each request in `dataset/marketing_requests.csv`. Write the generated file to `output.csv` in the repository root.
-- Run your evaluator on the agent traces for the scored requests and include the results in `code.zip`.
+## Key Capabilities
 
-After implementing the Python starter, run it with the command below.
+- **Multi-objective budget optimization:** Supports cost-per-outcome, net-value and maximum-confirmed-outcomes objectives.
+- **Evidence-based decisions:** Retrieves historical delivery, outcome and secondary-metric evidence from SQLite databases.
+- **Eligibility validation:** Checks campaign ownership, audience, market, placement and scope eligibility.
+- **Financial constraint handling:** Evaluates signed spending approvals, indivisible reservations, operational restrictions and finance-only terms.
+- **Secondary metric protection:** Checks customer and operational guardrails before recommending spending.
+- **Performance analysis:** Calculates cost per outcome, click-through rate, cost per thousand impressions and relevant secondary metrics.
+- **Comparison analysis:** Uses completed advertising comparisons to support recommendations and identify where additional testing is appropriate.
+- **Creative recommendations:** Uses available ad copy, calls to action and video-segment engagement evidence.
+- **Evidence-backed rationale:** Produces explanations and references supporting each recommendation.
+- **Budget discipline:** Preserves unallocated budget when evidence, eligibility or authorization does not support additional spending.
 
-```bash
-python3 code/main.py
-```
+## Architecture
 
-The blank template at [`dataset/output.csv`](./dataset/output.csv) shows the required header. Submit the `output.csv` generated at the repository root.
-
----
-
-## Dataset
-
-The supplied performance figures are synthetic. Each request is a separate client decision from the campaign archive. Use `case_id` to find the evidence for that request and `campaign_id` to find the shared brief.
-
-| File or folder | Contents |
-| --- | --- |
-| [`marketing_requests.csv`](./dataset/marketing_requests.csv) | 500 scored requests with decision dates, budgets, and metric rules |
-| [`sample_marketing_requests.csv`](./dataset/sample_marketing_requests.csv) | 37 sample requests |
-| [`sample_output.csv`](./dataset/sample_output.csv) | 37 worked plans matched to the sample requests by `case_id` |
-| [`campaign_briefs/`](./dataset/campaign_briefs/) | Goals, target audiences, success criteria, budgets, and deadlines for 30 campaigns |
-| [`ads.sqlite`](./dataset/ads.sqlite) | Client and competitor ad copy, call-to-action labels, and media paths |
-| [`media/`](./dataset/media/) | Creative assets referenced in the ad catalog |
-| [`case_scopes.sqlite`](./dataset/case_scopes.sqlite) | Markets, audiences, placements, eligibility, and scope caps |
-| [`delivery_report.sqlite`](./dataset/delivery_report.sqlite) | Ads that ran, delivery dates, impressions, engagement, and spend |
-| [`outcome_reports.sqlite`](./dataset/outcome_reports.sqlite) | Funnel counts and qualifying outcomes by reporting date |
-| [`secondary_reports.sqlite`](./dataset/secondary_reports.sqlite) | Secondary metric counts, denominators, and observation windows |
-| [`ad_limits.sqlite`](./dataset/ad_limits.sqlite) | Ad-specific spending and fulfillment limits |
-| [`ab_tests.sqlite`](./dataset/ab_tests.sqlite) | Completed A/B comparisons and the deliveries assigned to each arm |
-| [`video_segment_metrics.sqlite`](./dataset/video_segment_metrics.sqlite) | Playback and CTA engagement by timestamp range for selected videos |
-| [`output.csv`](./dataset/output.csv) | Blank submission template |
-
-See the [problem statement](problem_statement.md#input) for how to use the request fields and reporting cutoff.
-
----
-
-## Output
-
-Write `output.csv` with these columns in this exact order.
+The project uses a modular Python architecture that separates data retrieval, decision logic, agent reasoning and evaluation.
 
 ```text
-case_id,allocations_json,unallocated_budget_usd,decision_metrics_json,creative_recommendations_json,comparisons_json,evidence_refs_json,rationale
+campaign-budget-optimization-agent/
+│
+├── code/
+│   ├── agent/
+│   │   ├── creative.py
+│   │   └── rationale.py
+│   │
+│   ├── data/
+│   │   ├── database.py
+│   │   ├── loader.py
+│   │   └── retrieval.py
+│   │
+│   ├── engine/
+│   │   ├── allocation.py
+│   │   ├── comparisons.py
+│   │   ├── eligibility.py
+│   │   ├── limits.py
+│   │   └── metrics.py
+│   │
+│   ├── evaluation/
+│   │   ├── checks.py
+│   │   ├── main.py
+│   │   ├── evaluation.md
+│   │   └── usage_report.md
+│   │
+│   ├── tests/
+│   ├── main.py
+│   └── requirements.txt
+│
+├── dataset/
+│   ├── campaign_briefs/
+│   ├── media/
+│   ├── marketing_requests.csv
+│   ├── sample_marketing_requests.csv
+│   ├── sample_output.csv
+│   └── SQLite databases
+│
+├── AGENTS.md
+├── README.md
+├── SUBMISSION.md
+├── problem_statement.md
+└── agent_trace_instructions.md
 ```
 
-Include exactly 500 data rows, one per scored `case_id`. Each plan gives the recommended ad variants, scopes, and amounts, plus the unallocated budget, supporting metrics and citations, and a brief rationale. Include a creative recommendation or A/B comparison where the request calls for one.
-
-Each `_json` column holds a JSON array of objects. Use `[]` for an empty array, `null` for a pending or undefined value, and `0` for a measured zero. Use the [JSON field guide](./dataset/output_json.md) as references.
-
----
-
-## Evaluation
-
-Scoring considers whether each plan uses eligible ads and placements, reconciles to the request budget, and supports the client’s objective and secondary limit. It also considers whether the metrics, creative recommendations, comparison findings or test proposals, citations, and rationale follow from the evidence available by `as_of`.
-
-Build and run an evaluator on your agent’s full scored run. Check how the agent retrieved evidence, reasoned about the available results, and reached its final decision. Include the following files in `code.zip`.
+### System workflow
 
 ```text
-evaluation/evaluation.md
-evaluation/usage_report.md
+Campaign Requests
+       |
+       v
+Request Loader
+       |
+       v
+Evidence Retrieval
+       |
+       v
+Historical Performance Analysis
+       |
+       v
+Eligibility & Funding Validation
+       |
+       v
+Objective-Based Allocation Engine
+       |
+       v
+Comparison & Creative Analysis
+       |
+       v
+Decision Rationale & Evidence References
+       |
+       v
+500 Campaign Decisions
+       |
+       v
+Output Validation & Evaluation
 ```
----
 
-## Chat Transcript
+## Decision Objectives
 
-Keep an append-only `log.txt` beside `AGENTS.md`. Each turn should include `User Prompt`, `Agent Response Summary`, `Actions`, and `Context`. Mark any summaries, omissions, and redactions. Follow the [development transcript format](./AGENTS.md#development-transcript).
+The allocation engine supports three distinct client objectives.
 
-Export the coding-agent sessions you used to build the solution into `agent-trace.zip`. Put it alongside `log.txt` at the root of `chat_transcript.zip`. Follow the [trace export instructions](./agent_trace_instructions.md).
+### 1. Cost per Outcome
 
-```text
-chat_transcript.zip
-├── log.txt
-└── agent-trace.zip
-```
+Identifies eligible advertising options based on historical cost per qualifying outcome, subject to the client's budget, minimum-outcome requirements and secondary-metric constraints.
 
----
+### 2. Net Value
 
-## Packaging and Submission
+Evaluates reservation-based funding opportunities using the available contribution and incentive terms.
 
-| Item | Description |
-| --- | --- |
-| `code.zip` | Runnable agent, evaluator, and tools, plus prompts, dependencies, configuration templates, a solution README, scored agent traces, and both evaluation reports |
-| `output.csv` | Generated campaign plans for the 500 scored requests |
-| `chat_transcript.zip` | Development log and exported coding-agent session traces |
+The calculation considers:
 
-Include setup instructions and commands to reproduce `output.csv` and the evaluator results in your solution README. Explain how your agent uses comparisons, how your evaluator reviews decisions, and any nondeterminism that affects reproducibility.
+- Expected whole qualifying outcomes derived from historical performance.
+- Contribution per qualifying outcome.
+- Incentive cost.
+- Reservation cost.
+- Positive net-value requirements.
 
-From the repository root, archive the contents of `code/` so the reports land at `evaluation/evaluation.md` and `evaluation/usage_report.md` inside the ZIP. Follow the [Code ZIP instructions](SUBMISSION.md#code-zip) to exclude local files, and move any earlier `code.zip` aside before packaging.
+### 3. Maximum Confirmed Outcomes
 
-**macOS and Linux**
+Prioritizes eligible opportunities that can produce the greatest number of qualifying outcomes within the available budget and applicable operational constraints.
+
+**Important:** Historical performance is treated as evidence for decision-making, not as a guarantee of future campaign results.
+
+## Data Sources
+
+The project works with the supplied synthetic marketing dataset.
+
+| Data source | Purpose |
+|---|---|
+| `marketing_requests.csv` | Scored campaign requests and decision constraints |
+| `campaign_briefs/` | Client goals, audiences, budgets and success definitions |
+| `ads.sqlite` | Client and competitor advertisements |
+| `case_scopes.sqlite` | Market, audience, platform and placement eligibility |
+| `delivery_report.sqlite` | Historical advertising delivery and spending |
+| `outcome_reports.sqlite` | Qualifying outcomes and funnel reports |
+| `secondary_reports.sqlite` | Secondary metric observations |
+| `ad_limits.sqlite` | Spending restrictions and operational approvals |
+| `ab_tests.sqlite` | Completed advertising comparisons |
+| `video_segment_metrics.sqlite` | Video engagement and CTA performance |
+
+Evidence is filtered using the request's reporting cutoff to avoid using information that was unavailable at the decision date.
+
+## Technology Stack
+
+| Technology | Application |
+|---|---|
+| Python | Core implementation and decision logic |
+| SQLite | Campaign performance and evidence storage |
+| CSV / JSON | Request processing and structured output |
+| SQL | Evidence retrieval and filtering |
+| `unittest` | Automated testing |
+| Git / GitHub | Version control |
+
+The implementation uses a modular, deterministic Python decision engine so that allocation decisions can be reproduced and tested.
+
+## Installation and Setup
+
+### Prerequisites
+
+- Python 3.10 or later
+- Git
+- Windows, macOS or Linux
+
+### 1. Clone the repository
 
 ```bash
-(cd code && zip -r ../code.zip . -x '__pycache__/*' '*/__pycache__/*' '.venv/*' '*/.venv/*' 'node_modules/*' '*/node_modules/*')
+git clone https://github.com/Ramkumar64/campaign-budget-optimization-agent.git
+
+cd campaign-budget-optimization-agent
 ```
+
+### 2. Create a virtual environment
 
 **Windows PowerShell**
 
 ```powershell
-Compress-Archive -Path .\code\* -DestinationPath .\code.zip
+python -m venv .venv
+
+.venv\Scripts\Activate.ps1
 ```
 
-### Submit with Orchestrate MCP
+**macOS / Linux**
 
-1. Open the [December challenge](https://www.hackerrank.com/contests/hackerrank-orchestrate-december26/challenges/are-the-campaigns-working), click **Setup MCP**, and follow the instructions for your coding assistant. If prompted, sign in with the HackerRank account you registered with and authorize the connection.
-2. Open this repository in your assistant. When your solution is ready, ask **“Help me prepare my December Orchestrate submission.”** Your assistant can check the live requirements and help prepare `code.zip`, `output.csv`, and `chat_transcript.zip` using [SUBMISSION.md](SUBMISSION.md).
-3. Review the files, then ask **“Upload my prepared files and ask me before final submission.”** Check the file list and any warnings before confirming. After final submission, complete the AI interview before its deadline.
+```bash
+python3 -m venv .venv
 
-You can also upload directly on the challenge page. See [Step 3 · Submit your work](https://help.hackerrank.com/articles/3728112689-hackerrank-orchestrate?lang=en#step-3-submit-your-work) for both options.
+source .venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r code/requirements.txt
+```
+
+### 4. Generate campaign decisions
+
+Run the main agent from the repository root:
+
+```bash
+python code/main.py
+```
+
+The execution processes the scored requests and generates:
+
+```text
+output.csv
+```
+
+Execution traces are written to:
+
+```text
+code/traces/
+```
+
+## Output Format
+
+The generated `output.csv` contains exactly one decision for each scored request.
+
+Required columns:
+
+```text
+case_id,
+allocations_json,
+unallocated_budget_usd,
+decision_metrics_json,
+creative_recommendations_json,
+comparisons_json,
+evidence_refs_json,
+rationale
+```
+
+The output includes:
+
+- Recommended advertisements and placements.
+- Recommended spending amounts.
+- Unallocated budget.
+- Supporting decision metrics.
+- Creative recommendations.
+- Completed comparison findings or test recommendations.
+- Evidence references.
+- Decision rationale.
+
+JSON fields follow the challenge output contract, distinguishing empty arrays, pending values and measured zeros.
+
+## Testing and Evaluation
+
+The project includes automated integration and regression tests.
+
+Run the test suite:
+
+```bash
+python -m unittest discover -s code/tests -v
+```
+
+Run the evaluator:
+
+```bash
+python code/evaluation/main.py
+```
+
+### Verified execution results
+
+| Validation | Result |
+|---|---:|
+| Scored requests processed | 500 |
+| Unique output case IDs | 500 |
+| Sample regression cases matched | 37/37 |
+| Automated tests passed | 13/13 |
+| Evaluator checks passed | 500/500 |
+| CSV JSON validation errors | 0 |
+
+These results reflect the tested dataset and evaluator checks. They do not establish guaranteed future advertising performance or causal effects.
+
+Evaluation reports are generated under:
+
+```text
+code/evaluation/evaluation.md
+code/evaluation/usage_report.md
+```
+
+## Engineering Considerations
+
+The implementation emphasizes:
+
+- Separation of data retrieval and decision logic.
+- Historical evidence cutoff enforcement.
+- Campaign and placement eligibility.
+- Funding restrictions and signed operational terms.
+- Reservation-aware financial calculations.
+- Secondary metric guardrails.
+- Reproducible allocation decisions.
+- Automated regression and output validation.
+
+## Current Limitations
+
+- Recommendations are based on the supplied historical and synthetic dataset.
+- Historical performance does not guarantee future results.
+- Statistical confidence and causal conclusions should not be inferred from raw A/B comparison results without appropriate analysis.
+- Creative analysis is limited to the available advertising copy, CTA and video-segment metadata; it does not claim full visual interpretation of every asset.
+- The evaluator validates the documented rules and output constraints, not real-world campaign outcomes.
+
+## Future Improvements
+
+- Statistical significance and uncertainty analysis for A/B comparisons.
+- Sensitivity analysis for budget and performance assumptions.
+- Benchmarking alternative allocation strategies.
+- Deeper image and video creative understanding.
+- Adaptive decision-making for conflicting or incomplete evidence.
+- Interactive campaign performance and allocation dashboards.
+
+## Hackathon Context
+
+**Challenge:** Are the Campaigns Working?
+
+**Event:** HackerRank Orchestrate – December 2026
+
+**Objective:** Build an agent that recommends which advertisements to fund, where to run them, and how to allocate remaining campaign budgets across 30 client campaigns.
+
+The project follows the supplied challenge requirements and generates the required 500-row campaign decision output.
+
+## Author
+
+**Ramkumar**
+
+AI & Data Science Graduate | Software Engineering | AI/ML | Data Engineering
+
+- GitHub: [Ramkumar64](https://github.com/Ramkumar64)
+- Portfolio: [ramkumar64.github.io](https://ramkumar64.github.io)
+- LinkedIn: [Ram Kumar](https://www.linkedin.com/in/ram-kumar-r-01951636a/)
+
+---
+
+*Built as an evidence-driven campaign budget decision-support system for the HackerRank Orchestrate December 2026 challenge.*
