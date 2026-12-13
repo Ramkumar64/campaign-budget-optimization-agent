@@ -1,0 +1,1 @@
+# Standard-library-only implementation; no external packages required.

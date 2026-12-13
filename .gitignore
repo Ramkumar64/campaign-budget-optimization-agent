@@ -1,0 +1,18 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Generated challenge submission artifacts
+/output.csv
+/code.zip
+/chat_transcript.zip
+/agent-trace.zip
+/agent-trace/
+/submission-stage/
+/log.txt
+/code/traces/
+/code/evaluation/evaluation.md
+/code/evaluation/usage_report.md
